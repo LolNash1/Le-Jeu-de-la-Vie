@@ -1,7 +1,6 @@
 # Diagrammes UML - Le Jeu de la Vie
 
 ## 1. Diagramme de classes
-
 ```mermaid
 classDiagram
     direction TB
@@ -9,12 +8,6 @@ classDiagram
     namespace Presentation {
         class Affichage {
             <<interface>>
-            +afficher(const Grille& g, int iteration)* void
-            +estOuvert()* bool
-        }
-        class AffichageConsole {
-            -string dossierSortie
-            +AffichageConsole(string fichierEntree)
             +afficher(const Grille& g, int iteration) void
             +estOuvert() bool
         }
@@ -28,35 +21,66 @@ classDiagram
             -gererEvenements() void
             -dessiner(const Grille& g) void
         }
+        class AffichageConsole {
+            -string dossierSortie
+            +AffichageConsole(string fichierEntree)
+            +afficher(const Grille& g, int iteration) void
+            +estOuvert() bool
+        }
+    }
+
+    namespace Donnees {
+        class GestionFichier {
+            +lire(string chemin, bool torique) unique_ptr~Grille~
+            +ecrire(const Grille& g, string chemin) void
+        }
+        class ErreurFichier {
+            <<exception>>
+            +ErreurFichier(string message)
+        }
     }
 
     namespace Metier {
         class Jeu {
-            -Grille grille
+            -unique_ptr~Grille~ grille
             -unique_ptr~Regle~ regle
             -int iteration
-            +Jeu(Grille g, unique_ptr~Regle~ r)
+            +Jeu(unique_ptr~Grille~ g, unique_ptr~Regle~ r)
             +lancer(Affichage& affichage, int iterationsMax) void
             +getGrille() const Grille&
             -iterationSuivante() bool
         }
         class Grille {
+            <<abstract>>
             -int lignes
             -int colonnes
             -vector~Cellule~ cellules
             +Grille(int lignes, int colonnes)
             +getCellule(int l, int c) Cellule&
-            +compterVoisinesVivantes(int l, int c) int
+            +compterVoisinesVivantes(int l, int c)* int
             +getLignes() int
             +getColonnes() int
             +estEgale(const Grille& autre) bool
         }
+        class GrilleBornee {
+            +compterVoisinesVivantes(int l, int c) int
+        }
+        class GrilleTorique {
+            +compterVoisinesVivantes(int l, int c) int
+        }
         class Cellule {
-            -unique_ptr~EtatCellule~ etat
+            -const EtatCellule* etat
             +Cellule()
             +estVivante() bool
             +getEtat() const EtatCellule&
-            +setEtat(unique_ptr~EtatCellule~ e) void
+            +setEtat(const EtatCellule& e) void
+        }
+        class Regle {
+            <<abstract>>
+            +prochainEtat(const EtatCellule& actuel, int voisines)* const EtatCellule&
+        }
+        class RegleConway {
+            +prochainEtat(const EtatCellule& actuel, int voisines) const EtatCellule&
         }
         class EtatCellule {
             <<abstract>>
@@ -68,45 +92,32 @@ classDiagram
         class EtatMort {
             +estVivante() bool
         }
-        class Regle {
-            <<abstract>>
-            +prochainEtat(const EtatCellule& actuel, int voisines)* unique_ptr~EtatCellule~
-        }
-        class RegleConway {
-            +prochainEtat(const EtatCellule& actuel, int voisines) unique_ptr~EtatCellule~
-        }
     }
 
-    namespace Donnees {
-        class GestionFichier {
-            +lire(string chemin)$ Grille
-            +ecrire(const Grille& g, string chemin)$ void
-        }
-        class ErreurFichier {
-            <<exception>>
-            +ErreurFichier(string message)
-        }
-    }
-
-    Affichage <|.. AffichageConsole
     Affichage <|.. AffichageSFML
-    Affichage ..> Grille : lit
+    Affichage <|.. AffichageConsole
     AffichageConsole ..> GestionFichier : écrit avec
-
-    Jeu *-- "1" Grille : possède
-    Jeu *-- "1" Regle : possède
+    Affichage ..> Grille : lit
     Jeu ..> Affichage : utilise
+
+    GestionFichier ..> ErreurFichier : lève
+    GestionFichier ..> Grille : crée
+
+    Jeu "1" *-- "1" Grille : possède
+    Jeu "1" *-- "1" Regle : possède
+
+    Grille <|-- GrilleBornee
+    Grille <|-- GrilleTorique
     Grille "1" *-- "n" Cellule : contient
-    Cellule *-- "1" EtatCellule : état
+
+    Cellule "1" o-- "1" EtatCellule : état (partagé)
+
+    Regle <|-- RegleConway
+    RegleConway ..> EtatCellule : retourne
+
     EtatCellule <|-- EtatVivant
     EtatCellule <|-- EtatMort
-    Regle <|-- RegleConway
-    RegleConway ..> EtatCellule : crée
-
-    GestionFichier ..> Grille : crée
-    GestionFichier ..> ErreurFichier : lève
 ```
-
 ## 2. Diagramme de séquence
 
 ```mermaid
