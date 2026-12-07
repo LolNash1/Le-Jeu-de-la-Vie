@@ -3,14 +3,15 @@
 
 #include "EtatCellule.h"
 
-class Cellule {
+class Cellule
+{
 private:
     EtatCellule* etat;
 
 public:
     Cellule();
-
     bool estVivante() const;
+
     EtatCellule& getEtat();
     void setEtat(EtatCellule& nouvelEtat);
 };

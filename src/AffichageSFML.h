@@ -4,7 +4,8 @@
 #include <SFML/Graphics.hpp>
 #include "Affichage.h"
 
-class AffichageSFML : public Affichage {
+class AffichageSFML : public Affichage
+{
 private:
     sf::RenderWindow fenetre;
     int tailleCellule;

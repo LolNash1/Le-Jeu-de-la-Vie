@@ -1,7 +1,9 @@
 #include "GrilleTorique.h"
 
 // Si une coordonnée sort de la grille, elle revient par le bord opposé.
-static int traverserBord(int position, int taille) {
+static int traverserBord(int position, int taille)
+{
+    // Par exemple, au-dessus de la ligne zéro se trouve la dernière ligne.
     if (position < 0) {
         return taille - 1;
     }
@@ -12,10 +14,12 @@ static int traverserBord(int position, int taille) {
 }
 
 GrilleTorique::GrilleTorique(int lignes, int colonnes)
-    : Grille(lignes, colonnes) {
+    : Grille(lignes, colonnes)
+{
 }
 
-int GrilleTorique::compterVoisinesVivantes(int ligne, int colonne) const {
+int GrilleTorique::compterVoisinesVivantes(int ligne, int colonne) const
+{
     int compte = 0;
     int lignes = getLignes();
     int colonnes = getColonnes();
@@ -43,10 +47,12 @@ int GrilleTorique::compterVoisinesVivantes(int ligne, int colonne) const {
 
     for (int dl = premierDecalageLigne; dl <= dernierDecalageLigne; ++dl) {
         for (int dc = premierDecalageColonne; dc <= dernierDecalageColonne; ++dc) {
+            // La cellule du milieu ne compte jamais dans ses propres voisines.
             if (dl == 0 && dc == 0) {
                 continue;
             }
 
+            // On ramène les deux coordonnées dans la grille avant de lire la cellule.
             int ligneVoisine = traverserBord(ligne + dl, lignes);
             int colonneVoisine = traverserBord(colonne + dc, colonnes);
             if (getCellule(ligneVoisine, colonneVoisine).estVivante()) {

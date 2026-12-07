@@ -4,7 +4,8 @@
 #include <vector>
 #include "Cellule.h"
 
-class Grille {
+class Grille
+{
 private:
     int lignes;
     int colonnes;
@@ -16,6 +17,7 @@ public:
 
     Cellule& getCellule(int ligne, int colonne);
     const Cellule& getCellule(int ligne, int colonne) const;
+
     int getLignes() const;
     int getColonnes() const;
 

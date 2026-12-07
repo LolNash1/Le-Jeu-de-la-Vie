@@ -1,3 +1,4 @@
 #include "Regle.h"
-Regle::Regle() {
+Regle::Regle()
+{
 }

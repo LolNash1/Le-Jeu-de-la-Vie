@@ -3,11 +3,13 @@
 
 #include "EtatCellule.h"
 
-class Regle {
+class Regle
+{
 public:
     Regle();
     virtual ~Regle() = default;
 
+    // Toute règle reçoit l'état actuel et le nombre de voisines vivantes.
     virtual EtatCellule& prochainEtat(EtatCellule& etatActuel,
         int nbVoisinsVivants) = 0;
 };

@@ -3,7 +3,8 @@
 
 #include "EtatCellule.h"
 
-class EtatVivant : public EtatCellule {
+class EtatVivant : public EtatCellule
+{
 private:
     EtatVivant();
 

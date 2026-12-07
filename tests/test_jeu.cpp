@@ -10,26 +10,32 @@
 #include <stdexcept>
 #include <string>
 
-class AffichageTest : public Affichage {
+// Les tests utilisent le vrai Jeu avec un affichage qui retient seulement le numéro du tour.
+class AffichageTest : public Affichage
+{
 public:
     int derniereIteration = 0;
 
-    void afficher(Grille&, int iteration) override {
+    void afficher(Grille&, int iteration) override
+    {
         derniereIteration = iteration;
     }
 
-    bool estOuvert() override {
+    bool estOuvert() override
+    {
         return true;
     }
 };
 
 void verifierEvolution(std::string nom, Grille& depart, const Grille& attendue,
-                       int iterationsMax, int toursAttendus) {
+                       int iterationsMax, int toursAttendus)
+{
     RegleConway regle;
     Jeu jeu(depart, regle);
     AffichageTest affichage;
     jeu.lancer(affichage, iterationsMax);
 
+    // Le résultat attendu est préparé avant de lancer le jeu.
     if (!jeu.getGrille().estEgale(attendue)) {
         throw std::runtime_error(nom + " : la grille obtenue est differente.");
     }
@@ -39,12 +45,14 @@ void verifierEvolution(std::string nom, Grille& depart, const Grille& attendue,
     std::cout << nom << " : OK\n";
 }
 
-int main() {
+int main()
+{
     try {
         EtatVivant& vivant = EtatVivant::instance();
         GrilleBornee horizontale(5, 5);
         GrilleBornee verticale(5, 5);
 
+        // Le clignotant part à l'horizontale et pivote au premier tour.
         for (int position = 1; position <= 3; ++position) {
             horizontale.getCellule(2, position).setEtat(vivant);
             verticale.getCellule(position, 2).setEtat(vivant);
@@ -54,9 +62,11 @@ int main() {
         GrilleBornee clignotant = horizontale;
         verifierEvolution("Clignotant apres 1 tour", clignotant, verticale, 1, 1);
 
+        // Après un nombre pair de tours, le motif revient à l'horizontale.
         clignotant = horizontale;
         verifierEvolution("Clignotant apres 12 tours", clignotant, horizontale, 12, 12);
 
+        // Un carré de quatre cellules doit rester identique et faire arrêter le jeu.
         GrilleBornee bloc(4, 4);
         for (int ligne = 1; ligne <= 2; ++ligne) {
             for (int colonne = 1; colonne <= 2; ++colonne) {
@@ -67,6 +77,7 @@ int main() {
         GrilleBornee blocAttendu = bloc;
         verifierEvolution("Arret sur une grille stable", bloc, blocAttendu, 50, 1);
 
+        // Avec les bords reliés, trois coins vivants suffisent à allumer le quatrième.
         GrilleTorique torique(5, 5);
         torique.getCellule(0, 0).setEtat(vivant);
         torique.getCellule(0, 4).setEtat(vivant);

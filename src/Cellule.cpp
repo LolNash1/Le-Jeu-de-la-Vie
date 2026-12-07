@@ -3,17 +3,23 @@
 
 // Les cellules partagent les mêmes objets d'état.
 Cellule::Cellule()
-    : etat(&EtatMort::instance()) {
-}
+    : etat(&EtatMort::instance())
+{}
 
-bool Cellule::estVivante() const {
+// La cellule demande à son objet d'état si elle est vivante.
+bool Cellule::estVivante() const
+{
     return etat->estVivante();
 }
 
-EtatCellule& Cellule::getEtat() {
+// *etat donne accès à l'objet dont on a gardé l'adresse.
+EtatCellule& Cellule::getEtat()
+{
     return *etat;
 }
 
-void Cellule::setEtat(EtatCellule& nouvelEtat) {
+void Cellule::setEtat(EtatCellule& nouvelEtat)
+{
+    // La cellule garde l'adresse de l'état partagé.
     etat = &nouvelEtat;
 }

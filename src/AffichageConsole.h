@@ -4,7 +4,8 @@
 #include <string>
 #include "Affichage.h"
 
-class AffichageConsole : public Affichage {
+class AffichageConsole : public Affichage
+{
 private:
     std::string dossierSortie;
 

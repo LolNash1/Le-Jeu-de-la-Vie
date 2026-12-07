@@ -31,7 +31,7 @@ classDiagram
 
     namespace Donnees {
         class GestionFichier {
-            +lire(string chemin, bool torique) unique_ptr~Grille~
+            +lire(string chemin, bool torique) Grille*
             +ecrire(Grille& g, string chemin) void
         }
         class ErreurFichier {
@@ -153,6 +153,7 @@ sequenceDiagram
             A->>F: écrire planeur_out/iteration_N.txt
         end
         J-->>M: fin
+        M->>G: delete grille
     end
 ```
 

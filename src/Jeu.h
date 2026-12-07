@@ -6,7 +6,8 @@
 
 class Affichage;
 
-class Jeu {
+class Jeu
+{
 private:
     Grille& grille;
     Regle& regle;

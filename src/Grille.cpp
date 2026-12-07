@@ -2,8 +2,10 @@
 
 #include <stdexcept>
 
+// La grille connaît sa taille et crée elle-même les cellules.
 Grille::Grille(int lignes, int colonnes)
-    : lignes(lignes), colonnes(colonnes) {
+    : lignes(lignes), colonnes(colonnes)
+{
     if (lignes <= 0 || colonnes <= 0) {
         throw std::invalid_argument("Les dimensions de la grille doivent etre positives.");
     }
@@ -15,34 +17,41 @@ Grille::Grille(int lignes, int colonnes)
     }
 }
 
-Grille::~Grille() {
-}
+Grille::~Grille()
+{}
 
-Cellule& Grille::getCellule(int ligne, int colonne) {
+// at vérifie les indices. La référence permet de modifier la cellule de la grille.
+Cellule& Grille::getCellule(int ligne, int colonne)
+{
     return cellules.at(ligne).at(colonne);
 }
 
-const Cellule& Grille::getCellule(int ligne, int colonne) const {
+// Cette version sert quand on veut seulement lire la grille.
+const Cellule& Grille::getCellule(int ligne, int colonne) const
+{
     return cellules.at(ligne).at(colonne);
 }
 
-int Grille::getLignes() const {
+int Grille::getLignes() const
+{
     return lignes;
 }
-
-int Grille::getColonnes() const {
+int Grille::getColonnes() const
+{
     return colonnes;
 }
 
-bool Grille::estEgale(const Grille& autre) const {
+// Les tests utilisent cette méthode pour comparer le résultat à la grille attendue.
+bool Grille::estEgale(const Grille& autre) const
+{
     if (lignes != autre.lignes || colonnes != autre.colonnes) {
         return false;
     }
 
     for (int ligne = 0; ligne < lignes; ++ligne) {
         for (int colonne = 0; colonne < colonnes; ++colonne) {
-            if (cellules[ligne][colonne].estVivante()
-                != autre.cellules[ligne][colonne].estVivante()) {
+            if (cellules[ligne][colonne].estVivante() !=
+                autre.cellules[ligne][colonne].estVivante()) {
                 return false;
             }
         }
