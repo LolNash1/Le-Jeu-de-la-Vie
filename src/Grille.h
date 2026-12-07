@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GRILLE_H
+#define GRILLE_H
 
 #include <vector>
 #include "Cellule.h"
@@ -7,7 +8,7 @@ class Grille {
 private:
     int lignes;
     int colonnes;
-    std::vector<Cellule> cellules;
+    std::vector<std::vector<Cellule>> cellules;
 
 public:
     Grille(int lignes, int colonnes);
@@ -21,3 +22,5 @@ public:
     virtual int compterVoisinesVivantes(int ligne, int colonne) const = 0;
     bool estEgale(const Grille& autre) const;
 };
+
+#endif

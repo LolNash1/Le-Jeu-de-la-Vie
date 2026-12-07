@@ -1,6 +1,5 @@
 #include "Grille.h"
 
-#include <cstddef>
 #include <stdexcept>
 
 Grille::Grille(int lignes, int colonnes)
@@ -8,26 +7,23 @@ Grille::Grille(int lignes, int colonnes)
     if (lignes <= 0 || colonnes <= 0) {
         throw std::invalid_argument("Les dimensions de la grille doivent etre positives.");
     }
-    cellules.resize(static_cast<std::size_t>(lignes) * colonnes);
+
+    // Chaque ligne contient le même nombre de cellules.
+    cellules.resize(lignes);
+    for (int ligne = 0; ligne < lignes; ++ligne) {
+        cellules[ligne].resize(colonnes);
+    }
 }
 
 Grille::~Grille() {
 }
 
 Cellule& Grille::getCellule(int ligne, int colonne) {
-    if (ligne < 0 || ligne >= lignes || colonne < 0 || colonne >= colonnes) {
-        throw std::out_of_range("Cellule hors de la grille.");
-    }
-
-    // Le tableau range les cellules ligne par ligne.
-    return cellules[static_cast<std::size_t>(ligne) * colonnes + colonne];
+    return cellules.at(ligne).at(colonne);
 }
 
 const Cellule& Grille::getCellule(int ligne, int colonne) const {
-    if (ligne < 0 || ligne >= lignes || colonne < 0 || colonne >= colonnes) {
-        throw std::out_of_range("Cellule hors de la grille.");
-    }
-    return cellules[static_cast<std::size_t>(ligne) * colonnes + colonne];
+    return cellules.at(ligne).at(colonne);
 }
 
 int Grille::getLignes() const {
@@ -43,9 +39,12 @@ bool Grille::estEgale(const Grille& autre) const {
         return false;
     }
 
-    for (std::size_t i = 0; i < cellules.size(); ++i) {
-        if (cellules[i].estVivante() != autre.cellules[i].estVivante()) {
-            return false;
+    for (int ligne = 0; ligne < lignes; ++ligne) {
+        for (int colonne = 0; colonne < colonnes; ++colonne) {
+            if (cellules[ligne][colonne].estVivante()
+                != autre.cellules[ligne][colonne].estVivante()) {
+                return false;
+            }
         }
     }
 

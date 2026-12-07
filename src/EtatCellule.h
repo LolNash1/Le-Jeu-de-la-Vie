@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ETATCELLULE_H
+#define ETATCELLULE_H
 
 class EtatCellule {
 public:
@@ -7,3 +8,5 @@ public:
 
     virtual bool estVivante() const = 0;
 };
+
+#endif

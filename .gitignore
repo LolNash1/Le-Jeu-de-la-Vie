@@ -1,3 +1,5 @@
 main
 main-debug
 *_out/
+*_out.[0-9]*/
+test-jeu

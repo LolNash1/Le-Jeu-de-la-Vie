@@ -5,6 +5,7 @@
 #include "GrilleTorique.h"
 
 #include <fstream>
+#include <sstream>
 
 std::unique_ptr<Grille> GestionFichier::lire(std::string chemin, bool torique) {
     std::ifstream fichier(chemin);
@@ -12,10 +13,17 @@ std::unique_ptr<Grille> GestionFichier::lire(std::string chemin, bool torique) {
         throw ErreurFichier("Impossible d'ouvrir " + chemin);
     }
 
+    // La première ligne contient le nombre de lignes puis de colonnes.
+    std::string premiereLigne;
+    std::getline(fichier, premiereLigne);
+    std::istringstream dimensions(premiereLigne);
+
     int lignes = 0;
     int colonnes = 0;
-    if (!(fichier >> lignes >> colonnes) || lignes <= 0 || colonnes <= 0) {
-        throw ErreurFichier("Dimensions invalides.");
+    std::string valeurEnTrop;
+    dimensions >> lignes >> colonnes;
+    if (!dimensions || lignes <= 0 || colonnes <= 0 || (dimensions >> valeurEnTrop)) {
+        throw ErreurFichier("La premiere ligne doit donner deux dimensions positives.");
     }
 
     std::unique_ptr<Grille> grille;
@@ -25,23 +33,31 @@ std::unique_ptr<Grille> GestionFichier::lire(std::string chemin, bool torique) {
         grille = std::make_unique<GrilleBornee>(lignes, colonnes);
     }
 
-    for (int l = 0; l < lignes; ++l) {
-        for (int c = 0; c < colonnes; ++c) {
-            std::string valeur;
-            if (!(fichier >> valeur) || (valeur != "0" && valeur != "1")) {
-                throw ErreurFichier("Il faut un 0 ou un 1 pour chaque cellule.");
-            }
+    // Les cellules sont mortes au départ. Seuls les 1 changent leur état.
+    for (int ligne = 0; ligne < lignes; ++ligne) {
+        std::string texte;
+        std::getline(fichier, texte);
+        std::istringstream ligneFichier(texte);
+        std::string numeroLigne = std::to_string(ligne + 2);
 
-            // Les cellules sont déjà mortes à la création de la grille.
+        for (int colonne = 0; colonne < colonnes; ++colonne) {
+            std::string valeur;
+            ligneFichier >> valeur;
+
             if (valeur == "1") {
-                grille->getCellule(l, c).setEtat(EtatVivant::instance());
+                grille->getCellule(ligne, colonne).setEtat(EtatVivant::instance());
+            } else if (valeur != "0") {
+                throw ErreurFichier("Il faut un 0 ou un 1 a la ligne " + numeroLigne);
             }
+        }
+
+        if (ligneFichier >> valeurEnTrop) {
+            throw ErreurFichier("Trop de cellules a la ligne " + numeroLigne);
         }
     }
 
-    std::string surplus;
-    if (fichier >> surplus) {
-        throw ErreurFichier("Trop de valeurs dans " + chemin);
+    if (fichier >> valeurEnTrop) {
+        throw ErreurFichier("Trop de lignes dans " + chemin);
     }
 
     return grille;
@@ -53,14 +69,16 @@ void GestionFichier::ecrire(Grille& grille, std::string chemin) {
         throw ErreurFichier("Impossible de creer " + chemin);
     }
 
-    fichier << grille.getLignes() << ' ' << grille.getColonnes() << '\n';
+    int lignes = grille.getLignes();
+    int colonnes = grille.getColonnes();
+    fichier << lignes << ' ' << colonnes << '\n';
 
-    for (int l = 0; l < grille.getLignes(); ++l) {
-        for (int c = 0; c < grille.getColonnes(); ++c) {
-            if (c > 0) {
+    for (int ligne = 0; ligne < lignes; ++ligne) {
+        for (int colonne = 0; colonne < colonnes; ++colonne) {
+            if (colonne > 0) {
                 fichier << ' ';
             }
-            fichier << grille.getCellule(l, c).estVivante();
+            fichier << grille.getCellule(ligne, colonne).estVivante();
         }
         fichier << '\n';
     }

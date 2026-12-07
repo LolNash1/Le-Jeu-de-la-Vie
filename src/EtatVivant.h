@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ETATVIVANT_H
+#define ETATVIVANT_H
 
 #include "EtatCellule.h"
 
@@ -11,3 +12,5 @@ public:
     bool estVivante() const override;
     static EtatVivant& instance();
 };
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef AFFICHAGESFML_H
+#define AFFICHAGESFML_H
 
 #include <SFML/Graphics.hpp>
 #include "Affichage.h"
@@ -9,8 +10,13 @@ private:
     int tailleCellule;
     int delaiMs;
 
+    void dessinerGrille(Grille& grille);
+    void attendreProchainTour();
+
 public:
     AffichageSFML(int lignes, int colonnes);
     bool estOuvert() override;
     void afficher(Grille& grille, int iteration) override;
 };
+
+#endif

@@ -1,6 +1,6 @@
-#pragma once
+#ifndef JEU_H
+#define JEU_H
 
-#include <memory>
 #include "Grille.h"
 #include "Regle.h"
 
@@ -8,15 +8,17 @@ class Affichage;
 
 class Jeu {
 private:
-    std::unique_ptr<Grille> grille;
-    std::unique_ptr<Regle> regle;
+    Grille& grille;
+    Regle& regle;
     int iteration;
 
     bool iterationSuivante();
 
 public:
-    Jeu(std::unique_ptr<Grille> grille, std::unique_ptr<Regle> regle);
+    Jeu(Grille& grille, Regle& regle);
 
     void lancer(Affichage& affichage, int iterationsMax);
     Grille& getGrille();
 };
+
+#endif

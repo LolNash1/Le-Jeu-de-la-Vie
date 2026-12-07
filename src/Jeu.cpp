@@ -1,47 +1,42 @@
 #include "Jeu.h"
 #include "Affichage.h"
 
-#include <cstddef>
-#include <utility>
 #include <vector>
 
-Jeu::Jeu(std::unique_ptr<Grille> grille, std::unique_ptr<Regle> regle)
-    : grille(std::move(grille)), regle(std::move(regle)), iteration(0) {
+Jeu::Jeu(Grille& grille, Regle& regle)
+    : grille(grille), regle(regle), iteration(0) {
 }
 
 Grille& Jeu::getGrille() {
-    return *grille;
+    return grille;
 }
 
 bool Jeu::iterationSuivante() {
-    int lignes = grille->getLignes();
-    int colonnes = grille->getColonnes();
-    std::vector<EtatCellule*> prochainsEtats;
+    int lignes = grille.getLignes();
+    int colonnes = grille.getColonnes();
+    std::vector<std::vector<Cellule>> prochaineGrille(lignes, std::vector<Cellule>(colonnes));
 
-    // Toute la génération est calculée à partir de la grille du tour précédent.
-    for (int l = 0; l < lignes; ++l) {
-        for (int c = 0; c < colonnes; ++c) {
-            Cellule& cellule = grille->getCellule(l, c);
-            int voisins = grille->compterVoisinesVivantes(l, c);
-            EtatCellule& etat = regle->prochainEtat(cellule.getEtat(), voisins);
-            prochainsEtats.push_back(&etat);
+    // On calcule les états dans un tableau à part.
+    for (int ligne = 0; ligne < lignes; ++ligne) {
+        for (int colonne = 0; colonne < colonnes; ++colonne) {
+            Cellule& cellule = grille.getCellule(ligne, colonne);
+            int voisines = grille.compterVoisinesVivantes(ligne, colonne);
+            EtatCellule& prochainEtat = regle.prochainEtat(cellule.getEtat(), voisines);
+            prochaineGrille[ligne][colonne].setEtat(prochainEtat);
         }
     }
 
+    // Une fois tous les états connus, on les recopie dans la grille.
     bool changement = false;
-    std::size_t indice = 0;
+    for (int ligne = 0; ligne < lignes; ++ligne) {
+        for (int colonne = 0; colonne < colonnes; ++colonne) {
+            Cellule& actuelle = grille.getCellule(ligne, colonne);
+            Cellule& prochaine = prochaineGrille[ligne][colonne];
 
-    for (int l = 0; l < lignes; ++l) {
-        for (int c = 0; c < colonnes; ++c) {
-            Cellule& cellule = grille->getCellule(l, c);
-            EtatCellule& etat = *prochainsEtats[indice];
-
-            if (cellule.estVivante() != etat.estVivante()) {
+            if (actuelle.estVivante() != prochaine.estVivante()) {
                 changement = true;
             }
-
-            cellule.setEtat(etat);
-            ++indice;
+            actuelle = prochaine;
         }
     }
 
@@ -53,12 +48,12 @@ void Jeu::lancer(Affichage& affichage, int iterationsMax) {
         return;
     }
 
-    affichage.afficher(*grille, iteration);
+    affichage.afficher(grille, iteration);
 
     while (iteration < iterationsMax && affichage.estOuvert()) {
         bool changement = iterationSuivante();
         ++iteration;
-        affichage.afficher(*grille, iteration);
+        affichage.afficher(grille, iteration);
 
         if (!changement) {
             break;

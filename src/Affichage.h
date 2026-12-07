@@ -1,4 +1,5 @@
-#pragma once
+#ifndef AFFICHAGE_H
+#define AFFICHAGE_H
 
 class Grille;
 
@@ -10,3 +11,5 @@ public:
     virtual void afficher(Grille& grille, int iteration) = 0;
     virtual bool estOuvert() = 0;
 };
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef AFFICHAGECONSOLE_H
+#define AFFICHAGECONSOLE_H
 
 #include <string>
 #include "Affichage.h"
@@ -12,3 +13,5 @@ public:
     void afficher(Grille& grille, int iteration) override;
     bool estOuvert() override;
 };
+
+#endif

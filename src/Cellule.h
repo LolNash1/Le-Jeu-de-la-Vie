@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CELLULE_H
+#define CELLULE_H
 
 #include "EtatCellule.h"
 
@@ -13,3 +14,5 @@ public:
     EtatCellule& getEtat();
     void setEtat(EtatCellule& nouvelEtat);
 };
+
+#endif

@@ -1,5 +1,16 @@
 #include "GrilleTorique.h"
 
+// Si une coordonnée sort de la grille, elle revient par le bord opposé.
+static int traverserBord(int position, int taille) {
+    if (position < 0) {
+        return taille - 1;
+    }
+    if (position == taille) {
+        return 0;
+    }
+    return position;
+}
+
 GrilleTorique::GrilleTorique(int lignes, int colonnes)
     : Grille(lignes, colonnes) {
 }
@@ -9,22 +20,36 @@ int GrilleTorique::compterVoisinesVivantes(int ligne, int colonne) const {
     int lignes = getLignes();
     int colonnes = getColonnes();
 
-    // Sur une petite grille, plusieurs décalages peuvent viser la même case.
-    int premierDl = lignes == 1 ? 0 : -1;
-    int dernierDl = lignes > 2 ? 1 : 0;
-    int premierDc = colonnes == 1 ? 0 : -1;
-    int dernierDc = colonnes > 2 ? 1 : 0;
+    int premierDecalageLigne = -1;
+    int dernierDecalageLigne = 1;
+    int premierDecalageColonne = -1;
+    int dernierDecalageColonne = 1;
 
-    for (int dl = premierDl; dl <= dernierDl; ++dl) {
-        for (int dc = premierDc; dc <= dernierDc; ++dc) {
+    // Sur une grille de deux lignes, le haut et le bas mènent à la même ligne.
+    if (lignes <= 2) {
+        dernierDecalageLigne = 0;
+    }
+    if (lignes == 1) {
+        premierDecalageLigne = 0;
+    }
+
+    // Le même principe s'applique aux colonnes.
+    if (colonnes <= 2) {
+        dernierDecalageColonne = 0;
+    }
+    if (colonnes == 1) {
+        premierDecalageColonne = 0;
+    }
+
+    for (int dl = premierDecalageLigne; dl <= dernierDecalageLigne; ++dl) {
+        for (int dc = premierDecalageColonne; dc <= dernierDecalageColonne; ++dc) {
             if (dl == 0 && dc == 0) {
                 continue;
             }
 
-            // En sortant d'un côté, on revient par le bord opposé.
-            int l = (ligne + dl + lignes) % lignes;
-            int c = (colonne + dc + colonnes) % colonnes;
-            if (getCellule(l, c).estVivante()) {
+            int ligneVoisine = traverserBord(ligne + dl, lignes);
+            int colonneVoisine = traverserBord(colonne + dc, colonnes);
+            if (getCellule(ligneVoisine, colonneVoisine).estVivante()) {
                 ++compte;
             }
         }

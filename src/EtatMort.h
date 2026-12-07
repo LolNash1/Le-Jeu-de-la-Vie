@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ETATMORT_H
+#define ETATMORT_H
 
 #include "EtatCellule.h"
 
@@ -11,3 +12,5 @@ public:
     bool estVivante() const override;
     static EtatMort& instance();
 };
+
+#endif

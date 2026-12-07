@@ -1,4 +1,5 @@
-#pragma once
+#ifndef REGLECONWAY_H
+#define REGLECONWAY_H
 
 #include "Regle.h"
 
@@ -9,3 +10,5 @@ public:
     EtatCellule& prochainEtat(EtatCellule& etatActuel,
         int nbVoisinsVivants) override;
 };
+
+#endif

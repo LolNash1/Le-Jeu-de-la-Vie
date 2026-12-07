@@ -1,4 +1,5 @@
-#pragma once
+#ifndef REGLE_H
+#define REGLE_H
 
 #include "EtatCellule.h"
 
@@ -10,3 +11,5 @@ public:
     virtual EtatCellule& prochainEtat(EtatCellule& etatActuel,
         int nbVoisinsVivants) = 0;
 };
+
+#endif
