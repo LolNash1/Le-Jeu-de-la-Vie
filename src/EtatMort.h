@@ -1,16 +1,13 @@
-#ifndef ETATMORT_H
-#define ETATMORT_H
+#pragma once
 
 #include "EtatCellule.h"
 
 class EtatMort : public EtatCellule {
 private:
-    EtatMort();   // privé : on passe obligatoirement par instance()
+    EtatMort();
 
 public:
-    virtual ~EtatMort();
-    bool estVivante() const;                 // un état mort répond "faux"
-    static const EtatMort& instance();       // l'unique EtatMort du programme
+    ~EtatMort() override;
+    bool estVivante() const override;
+    static EtatMort& instance();
 };
-
-#endif

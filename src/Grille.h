@@ -1,29 +1,23 @@
-#ifndef GRILLE_H
-#define GRILLE_H
+#pragma once
 
 #include <vector>
 #include "Cellule.h"
 
 class Grille {
 private:
-    int ligne;
-    int colonne;
+    int lignes;
+    int colonnes;
+    std::vector<Cellule> cellules;
 
-    std::vector<cellule> cellules;
 public:
-    Grille(int ligne, int colonne);
-
+    Grille(int lignes, int colonnes);
     virtual ~Grille();
 
-    cellule& getCellule(int ligne, int colonne);
-    const cellule& getCellule(int ligne, int colonne) const;
+    Cellule& getCellule(int ligne, int colonne);
+    const Cellule& getCellule(int ligne, int colonne) const;
+    int getLignes() const;
+    int getColonnes() const;
 
-    int getLigne() const;
-    int getColonne() const;
-
-    virtual void computerVoisinesVivante(int ligne, int colonne) = 0;);
-
+    virtual int compterVoisinesVivantes(int ligne, int colonne) const = 0;
     bool estEgale(const Grille& autre) const;
 };
-
-#endif

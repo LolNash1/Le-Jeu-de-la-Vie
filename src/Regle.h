@@ -7,6 +7,6 @@ public:
     Regle();
     virtual ~Regle() = default;
 
-    virtual EtatCellule& prochainEtat(EtatCellule& etatActuel, 
+    virtual EtatCellule& prochainEtat(EtatCellule& etatActuel,
         int nbVoisinsVivants) = 0;
 };

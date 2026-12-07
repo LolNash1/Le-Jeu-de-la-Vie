@@ -15,5 +15,6 @@ void AffichageConsole::afficher(Grille& grille, int iteration) {
 }
 
 bool AffichageConsole::estOuvert() {
+    // En console, c'est Jeu qui décide quand la simulation s'arrête.
     return true;
 }

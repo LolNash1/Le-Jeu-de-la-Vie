@@ -1,54 +1,66 @@
-#include <SFML/Graphics.hpp>
-#include <vector>
-#include <ctime>
-#include <cstdlib>
+#include "AffichageConsole.h"
+#include "AffichageSFML.h"
+#include "GestionFichier.h"
+#include "Jeu.h"
+#include "RegleConway.h"
 
-const int cellSize = 10;
-const int gridWidth = 80;
-const int gridHeight = 80;
+#include <exception>
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <string>
 
-std::vector<std::vector<int>> grid(gridWidth, std::vector<int>(gridHeight));
-
-void initializeGrid() {
-    std::srand(std::time(0));
-    for (int x = 0; x < gridWidth; ++x) {
-        for (int y = 0; y < gridHeight; ++y) {
-            grid[x][y] = std::rand() % 2;  // Randomly initialize cells as alive or dead
-        }
+int main(int argc, char* argv[]) {
+    if (argc < 3 || argc > 5) {
+        std::cerr << "Usage : ./main fichier.txt console|graphique "
+                     "[iterations] [--torique]\n";
+        return 1;
     }
-}
 
-void renderGrid(sf::RenderWindow &window) {
-    int x, y;
-    
-    window.clear();
-    sf::RectangleShape cell(sf::Vector2f(cellSize - 1.0f, cellSize - 1.0f));
-    for (x = 0; x < gridWidth; ++x) {
-        for (y = 0; y < gridHeight; ++y) {
-            if (grid[x][y] == 1) {
-                cell.setPosition(x * cellSize, y * cellSize);
-                window.draw(cell);
-            }
-        }
+    std::string fichier = argv[1];
+    std::string mode = argv[2];
+    if (mode != "console" && mode != "graphique") {
+        std::cerr << "Choisis console ou graphique.\n";
+        return 1;
     }
-    window.display();
-}
 
-int main() {
-    sf::RenderWindow window(sf::VideoMode(gridWidth * cellSize, gridHeight * cellSize), "Game of Life");
-    
-    initializeGrid();
-
-    while (window.isOpen()) {
-        sf::Event event;
-        while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed)
-                window.close();
+    int iterations = 50;
+    int argument = 3;
+    if (argument < argc && std::string(argv[argument]) != "--torique") {
+        std::istringstream nombre(argv[argument]);
+        std::string surplus;
+        if (!(nombre >> iterations) || iterations <= 0 || (nombre >> surplus)) {
+            std::cerr << "Entre un nombre entier positif d'iterations.\n";
+            return 1;
         }
+        ++argument;
+    }
 
-        renderGrid(window);
+    bool torique = false;
+    if (argument < argc && std::string(argv[argument]) == "--torique") {
+        torique = true;
+        ++argument;
+    }
+    if (argument != argc) {
+        std::cerr << "Argument inconnu.\n";
+        return 1;
+    }
 
-        sf::sleep(sf::milliseconds(100));
+    try {
+        Jeu jeu(GestionFichier::lire(fichier, torique),
+                std::make_unique<RegleConway>());
+
+        if (mode == "console") {
+            AffichageConsole affichage(fichier);
+            jeu.lancer(affichage, iterations);
+        } else {
+            Grille& grille = jeu.getGrille();
+            AffichageSFML affichage(grille.getLignes(), grille.getColonnes());
+            jeu.lancer(affichage, iterations);
+        }
+    } catch (std::exception& erreur) {
+        std::cerr << erreur.what() << '\n';
+        return 1;
     }
 
     return 0;
