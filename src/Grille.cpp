@@ -4,7 +4,7 @@
 
 Grille::Grille(int lignes, int colonnes) {
     // Vérification d'abord : une grille de taille nulle ou négative n'a aucun sens.
-    // "throw" lance une EXCEPTION : l'exécution du constructeur s'arrête et l'erreur
+    // "throw" lance une exception : l'exécution du constructeur s'arrête et l'erreur
     // remonte jusqu'au "catch" le plus proche (dans main.cpp).
     if (lignes <= 0 || colonnes <= 0)
         throw std::invalid_argument("Les dimensions de la grille doivent etre positives");
@@ -62,5 +62,5 @@ bool Grille::estEgale(const Grille& autre) const {
                 return false;
         }
     }
-    return true;   // aucune différence trouvée
+    return true;   
 }
