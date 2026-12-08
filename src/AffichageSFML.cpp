@@ -1,4 +1,6 @@
 #include "AffichageSFML.h"
+#include "EtatMort.h"
+#include "EtatVivant.h"
 #include "Grille.h"
 
 #include <string>
@@ -42,6 +44,50 @@ bool AffichageSFML::estOuvert()
     return fenetre.isOpen();
 }
 
+void AffichageSFML::choisirCellules(Grille& grille)
+{
+    fenetre.setTitle("Choisis les cellules avec la souris, puis appuie sur Entree");
+    dessinerGrille(grille);
+
+    while (fenetre.isOpen()) {
+        sf::Event evenement;
+        while (fenetre.pollEvent(evenement)) {
+            if (evenement.type == sf::Event::Closed) {
+                fenetre.close();
+                return;
+            }
+
+            if (evenement.type == sf::Event::KeyPressed
+                && evenement.key.code == sf::Keyboard::Enter) {
+                return;
+            }
+
+            if (evenement.type != sf::Event::MouseButtonPressed
+                || evenement.mouseButton.button != sf::Mouse::Left) {
+                continue;
+            }
+
+            // On convertit le clic en coordonnées de grille, même si la fenêtre a été réduite.
+            sf::Vector2i clic(evenement.mouseButton.x, evenement.mouseButton.y);
+            sf::Vector2f position = fenetre.mapPixelToCoords(clic);
+            int ligne = position.y / tailleCellule;
+            int colonne = position.x / tailleCellule;
+
+            if (ligne >= 0 && ligne < grille.getLignes()
+                && colonne >= 0 && colonne < grille.getColonnes()) {
+                Cellule& cellule = grille.getCellule(ligne, colonne);
+                if (cellule.estVivante()) {
+                    cellule.setEtat(EtatMort::instance());
+                } else {
+                    cellule.setEtat(EtatVivant::instance());
+                }
+                dessinerGrille(grille);
+            }
+        }
+        sf::sleep(sf::milliseconds(10));
+    }
+}
+
 void AffichageSFML::afficher(Grille& grille, int iteration)
 {
     fenetre.setTitle("Jeu de la vie - Tour " + std::to_string(iteration));
@@ -57,20 +103,23 @@ void AffichageSFML::dessinerGrille(Grille& grille)
 
     sf::RectangleShape carre;
     carre.setSize(sf::Vector2f(tailleCellule - 1, tailleCellule - 1));
-    carre.setFillColor(sf::Color::White);
+    sf::Color gris(40, 45, 54);
 
     float cote = tailleCellule;
     for (int ligne = 0; ligne < grille.getLignes(); ++ligne) {
         for (int colonne = 0; colonne < grille.getColonnes(); ++colonne) {
+            // Les cases grises rendent visibles les dimensions de toute la grille.
             if (grille.getCellule(ligne, colonne).estVivante()) {
-                // La colonne donne la position horizontale du carré.
-                carre.setPosition(colonne * cote, ligne * cote);
-                fenetre.draw(carre);
+                carre.setFillColor(sf::Color::White);
+            } else {
+                carre.setFillColor(gris);
             }
+            carre.setPosition(colonne * cote, ligne * cote);
+            fenetre.draw(carre);
         }
     }
 
-    // On montre l'image après avoir dessiné toutes les cellules vivantes.
+    // On montre l'image après avoir dessiné toute la grille.
     fenetre.display();
 }
 

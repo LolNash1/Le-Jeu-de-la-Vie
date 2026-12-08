@@ -3,6 +3,7 @@
 #include "EtatVivant.h"
 #include "GestionFichier.h"
 #include "GrilleBornee.h"
+#include "GrilleTorique.h"
 #include "Jeu.h"
 #include "RegleConway.h"
 
@@ -76,8 +77,9 @@ int main(int argc, char* argv[])
         std::string mode = "graphique";
         // La limite reste à 50 si le joueur ne la précise pas.
         int iterations = 50;
+        bool choisirDepart = false;
 
-        // Sans fichier, on demande les dimensions et on place un motif de départ.
+        // Sans fichier, on choisit les dimensions, les bords et les cellules de départ.
         if (argc == 1) {
             int largeur = entierPositif(demander("Largeur (nombre de colonnes) : "));
             int hauteur = entierPositif(demander("Hauteur (nombre de lignes) : "));
@@ -87,9 +89,23 @@ int main(int argc, char* argv[])
                 iterations = entierPositif(reponse);
             }
 
-            // Le constructeur de Grille attend la hauteur avant la largeur.
-            grille = new GrilleBornee(hauteur, largeur);
-            placerMotif(*grille);
+            std::string bords = demander("Bords : 1 = bornes [defaut], 2 = reliees (torique) : ");
+            if (bords.empty() || bords == "1") {
+                grille = new GrilleBornee(hauteur, largeur);
+            } else if (bords == "2") {
+                grille = new GrilleTorique(hauteur, largeur);
+            } else {
+                throw std::invalid_argument("Choisis 1 ou 2 pour les bords.");
+            }
+
+            std::string depart = demander("Depart : 1 = planeur [defaut], 2 = choisir les cellules : ");
+            if (depart.empty() || depart == "1") {
+                placerMotif(*grille);
+            } else if (depart == "2") {
+                choisirDepart = true;
+            } else {
+                throw std::invalid_argument("Choisis 1 ou 2 pour le depart.");
+            }
         } else {
             // Avec un fichier, on reprend les choix de la commande.
             fichier = argv[1];
@@ -131,6 +147,9 @@ int main(int argc, char* argv[])
             jeu.lancer(affichage, iterations);
         } else {
             AffichageSFML affichage(grille->getLignes(), grille->getColonnes());
+            if (choisirDepart) {
+                affichage.choisirCellules(*grille);
+            }
             jeu.lancer(affichage, iterations);
         }
     } catch (const std::exception& erreur) {

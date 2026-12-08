@@ -16,6 +16,7 @@ private:
 
 public:
     AffichageSFML(int lignes, int colonnes);
+    void choisirCellules(Grille& grille);
     bool estOuvert() override;
     void afficher(Grille& grille, int iteration) override;
 };
